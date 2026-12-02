@@ -240,53 +240,126 @@ label { font-size: 12px; color: var(--ink-dim); margin-bottom: 6px; display: blo
   color: var(--danger);
 }
 
-.wheel-wrap {
+/* Consola digital de restricciones (reemplaza la ruleta circular) */
+.console-screen {
   position: relative;
-  width: 220px;
-  height: 220px;
+  max-width: 420px;
   margin: 0 auto;
+  border-radius: 14px;
+  padding: 28px 20px;
+  background: radial-gradient(ellipse at center, #0c2430 0%, #040a10 100%);
+  border: 2px solid rgba(79, 214, 224, 0.35);
+  box-shadow: 0 0 30px rgba(79, 214, 224, 0.2), inset 0 0 40px rgba(0,0,0,0.6);
+  overflow: hidden;
 }
 
-.wheel-pointer {
+.console-screen::before {
+  content: '';
   position: absolute;
-  top: -10px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 0; height: 0;
-  border-left: 12px solid transparent;
-  border-right: 12px solid transparent;
-  border-top: 20px solid var(--gold);
-  z-index: 3;
-  filter: drop-shadow(0 0 6px rgba(255,201,77,0.6));
-}
-
-.wheel {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  border: 4px solid rgba(255,255,255,0.15);
-  position: relative;
-  transition: transform 3.2s cubic-bezier(0.12, 0.84, 0.21, 1);
-  background: conic-gradient(
-    #5b6dff 0deg 60deg,
-    #4fd6e0 60deg 120deg,
-    #ff7a59 120deg 180deg,
-    #ffc94d 180deg 240deg,
-    #a05bff 240deg 300deg,
-    #ff4d6d 300deg 360deg
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255,255,255,0.025) 0px,
+    rgba(255,255,255,0.025) 1px,
+    transparent 2px,
+    transparent 4px
   );
-  box-shadow: 0 0 40px rgba(91,109,255,0.3);
+  pointer-events: none;
 }
 
-.wheel-center {
-  position: absolute;
-  top: 50%; left: 50%;
-  transform: translate(-50%,-50%);
-  width: 44px; height: 44px;
-  border-radius: 50%;
-  background: var(--bg-deep);
-  border: 3px solid var(--gold);
-  z-index: 2;
+.console-screen.spinning {
+  animation: console-shake 0.12s linear infinite;
+  border-color: var(--gold);
+}
+
+@keyframes console-shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-1px); }
+  75% { transform: translateX(1px); }
+  100% { transform: translateX(0); }
+}
+
+.console-label {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  color: var(--team-a);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.console-text {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(14px, 3.2vw, 19px);
+  font-weight: 700;
+  color: #baf7ff;
+  text-shadow: 0 0 10px rgba(79, 214, 224, 0.65);
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.3;
+}
+
+/* Pantalla de alerta que se extiende hacia el frente */
+.beam-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(3, 6, 16, 0.78);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  perspective: 900px;
+  animation: beam-fade 0.25s ease-out;
+}
+
+@keyframes beam-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.beam-screen {
+  width: 100%;
+  max-width: 480px;
+  border-radius: 18px;
+  padding: 36px 28px;
+  text-align: center;
+  background: linear-gradient(180deg, #141c3c, #0a0f24);
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 60px rgba(255, 201, 77, 0.35), 0 20px 60px rgba(0,0,0,0.5);
+  animation: beam-extend 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: center bottom;
+}
+
+.beam-screen.alert {
+  border-color: var(--danger);
+  box-shadow: 0 0 60px rgba(255, 77, 109, 0.4), 0 20px 60px rgba(0,0,0,0.5);
+}
+
+@keyframes beam-extend {
+  0% { transform: scale(0.35) translateY(60px) rotateX(30deg); opacity: 0; }
+  100% { transform: scale(1) translateY(0) rotateX(0deg); opacity: 1; }
+}
+
+.beam-screen .beam-kicker {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+
+.beam-screen.alert .beam-kicker { color: var(--danger); }
+
+.beam-screen .beam-text {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(18px, 4vw, 24px);
+  font-weight: 700;
+  color: var(--ink);
+  margin: 10px 0 24px;
+  line-height: 1.35;
 }
 
 .lobby-list {

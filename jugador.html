@@ -62,6 +62,11 @@
         <div id="restriccionTimerZone"></div>
       </div>
 
+      <!-- Esperando a que inicie la próxima etapa -->
+      <div class="panel" id="esperandoEtapaPanel" style="display:none;">
+        <p>Esperando a que la torre de control inicie la próxima etapa…</p>
+      </div>
+
       <!-- Ronda en curso -->
       <div class="panel stack" id="rondaPanel" style="display:none;">
         <div class="row between">
@@ -73,7 +78,7 @@
             <label for="puntajeInput">Puntaje obtenido en el simulacro</label>
             <input id="puntajeInput" type="number" min="0" style="width:140px;">
           </div>
-          <button class="btn-primary" id="btnTerminarRonda" style="margin-top:18px;">🏁 Terminar ronda</button>
+          <button class="btn-primary" id="btnTerminarRonda" style="margin-top:18px;">🏁 Finalizar etapa</button>
         </div>
         <div id="rondaError" class="error-msg"></div>
       </div>
@@ -85,22 +90,30 @@
       <!-- Resultado de la última ronda -->
       <div class="panel" id="resultadoPanel" style="display:none;"></div>
 
-      <!-- Ruleta -->
+      <!-- Consola de restricciones -->
       <div class="panel stack" id="ruletaPanel" style="text-align:center;">
-        <h3>Ruleta de restricciones</h3>
-        <p>Gírala para enviarle una restricción a la otra nave en esta etapa.</p>
-        <div class="wheel-wrap">
-          <div class="wheel-pointer"></div>
-          <div class="wheel" id="wheel"></div>
-          <div class="wheel-center"></div>
+        <h3>Consola de restricciones</h3>
+        <p>Actívala para enviarle una restricción aleatoria a la otra nave en esta etapa.</p>
+        <div class="console-screen" id="consoleScreen">
+          <div class="console-label">Transmisor · nave propia</div>
+          <div class="console-text" id="consoleText">LISTO PARA TRANSMITIR</div>
         </div>
-        <button class="btn-gold" id="btnGirar" style="margin-top:18px;">🎡 Girar ruleta</button>
+        <button class="btn-gold" id="btnGirar" style="margin-top:18px;">📡 Activar consola</button>
         <div id="ruletaResultado" class="small" style="margin-top:8px;"></div>
       </div>
 
       <!-- Final -->
       <div class="panel" id="finalPanel" style="display:none;"></div>
     </section>
+
+    <!-- Overlay: pantalla que se extiende al enviar/recibir una restricción -->
+    <div class="beam-overlay" id="beamOverlay" style="display:none;">
+      <div class="beam-screen" id="beamScreen">
+        <div class="beam-kicker" id="beamKicker">Transmisión</div>
+        <div class="beam-text" id="beamText"></div>
+        <button class="btn-primary" id="btnCerrarBeam">Entendido</button>
+      </div>
+    </div>
   </div>
 
   <script src="assets/config.js"></script>

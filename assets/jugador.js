@@ -15,8 +15,10 @@
   let miNombre = localStorage.getItem(NAME_KEY) || null;
   let miEquipoId = null;
   let pollHandle = null;
-  let currentWheelRotation = 0;
   let timerAutoCleared = false;
+  let consolaGirando = false;
+  let ultimaRestriccionMostrada = '';
+  let beamAbierto = false;
 
   const el = (id) => document.getElementById(id);
 
@@ -65,30 +67,78 @@
     }
   }
 
-  function anguloSector(idx) {
-    return (360 - (idx * 60 + 30) + 360) % 360;
+  function mostrarBeam({ kicker, texto, alerta }) {
+    beamAbierto = true;
+    el('beamKicker').textContent = kicker;
+    el('beamText').textContent = texto;
+    el('beamScreen').classList.toggle('alert', !!alerta);
+    el('beamOverlay').style.display = 'flex';
+  }
+
+  function cerrarBeam() {
+    beamAbierto = false;
+    el('beamOverlay').style.display = 'none';
   }
 
   async function girarRuleta() {
+    if (consolaGirando) return;
+    consolaGirando = true;
     el('btnGirar').disabled = true;
+    el('ruletaResultado').textContent = '';
+    el('consoleScreen').classList.add('spinning');
+
+    const cicloVisual = setInterval(() => {
+      const r = RESTRICCIONES[Math.floor(Math.random() * RESTRICCIONES.length)];
+      el('consoleText').textContent = r.toUpperCase();
+    }, 90);
+
     try {
-      const res = await ZonaFlowAPI.spinWheel(codigoSala, miEquipoId);
+      const [res] = await Promise.all([
+        ZonaFlowAPI.spinWheel(codigoSala, miEquipoId),
+        new Promise((resolve) => setTimeout(resolve, 1600))
+      ]);
+      clearInterval(cicloVisual);
+      el('consoleScreen').classList.remove('spinning');
+      consolaGirando = false;
+
       if (!res.ok) {
+        el('consoleText').textContent = 'LISTO PARA TRANSMITIR';
         el('ruletaResultado').textContent = res.error;
         el('btnGirar').disabled = false;
         return;
       }
-      const idx = RESTRICCIONES.indexOf(res.restriccion);
-      const base = idx >= 0 ? anguloSector(idx) : 0;
-      const extra = (base - (currentWheelRotation % 360) + 360) % 360;
-      currentWheelRotation += 360 * 5 + extra;
-      el('wheel').style.transform = `rotate(${currentWheelRotation}deg)`;
-      setTimeout(() => {
-        el('ruletaResultado').textContent = `Le enviaste a la otra nave: "${res.restriccion}"`;
-      }, 3200);
+
+      el('consoleText').textContent = res.restriccion.toUpperCase();
+      el('ruletaResultado').textContent = `Enviada a la otra nave hace un momento.`;
+      mostrarBeam({
+        kicker: '📡 Transmisión enviada',
+        texto: `Le mandaste esta restricción a la otra nave:\n"${res.restriccion}"`,
+        alerta: false
+      });
     } catch (err) {
+      clearInterval(cicloVisual);
+      el('consoleScreen').classList.remove('spinning');
+      consolaGirando = false;
+      el('consoleText').textContent = 'LISTO PARA TRANSMITIR';
       el('ruletaResultado').textContent = err.message;
       el('btnGirar').disabled = false;
+    }
+  }
+
+  function detectarRestriccionEntrante(mio) {
+    const actual = mio.restriccion_texto || '';
+    if (!actual) {
+      // se limpió la restricción: permite que una futura igual vuelva a disparar el aviso
+      if (!beamAbierto) ultimaRestriccionMostrada = '';
+      return;
+    }
+    if (actual !== ultimaRestriccionMostrada) {
+      ultimaRestriccionMostrada = actual;
+      mostrarBeam({
+        kicker: '🚨 Restricción recibida',
+        texto: `${mio.restriccion_origen === 'A' ? 'Nave Alfa' : 'Nave Beta'} les envió esta restricción:\n"${actual}"`,
+        alerta: true
+      });
     }
   }
 
@@ -204,10 +254,13 @@
     el('etapaLabel').textContent = `Etapa ${state.etapa_actual} / ${state.num_etapas}`;
 
     renderRestriccion(mio);
+    detectarRestriccionEntrante(mio);
 
     const juegoTerminado = state.estado_etapa === 'juego_terminado';
     const enCurso = state.estado_etapa === 'en_curso';
+    const enLobby = state.estado_etapa === 'lobby';
 
+    el('esperandoEtapaPanel').style.display = enLobby ? '' : 'none';
     el('rondaPanel').style.display = enCurso && !mio.ronda_terminada ? '' : 'none';
     el('esperandoRivalPanel').style.display = enCurso && mio.ronda_terminada ? '' : 'none';
 
@@ -218,8 +271,10 @@
 
     renderResultadoRonda(mio, rival);
 
-    el('btnGirar').disabled = mio.ruleta_usada_etapa || juegoTerminado;
-    el('btnGirar').textContent = mio.ruleta_usada_etapa ? 'Ya giraste esta etapa' : '🎡 Girar ruleta';
+    el('btnGirar').disabled = mio.ruleta_usada_etapa || juegoTerminado || consolaGirando;
+    if (!consolaGirando) {
+      el('btnGirar').textContent = mio.ruleta_usada_etapa ? 'Ya transmitiste esta etapa' : '📡 Activar consola';
+    }
     el('ruletaPanel').style.display = juegoTerminado ? 'none' : '';
 
     if (juegoTerminado) {
@@ -248,6 +303,7 @@
   el('btnUnirse').addEventListener('click', unirse);
   el('btnTerminarRonda').addEventListener('click', terminarRonda);
   el('btnGirar').addEventListener('click', girarRuleta);
+  el('btnCerrarBeam').addEventListener('click', cerrarBeam);
 
   // Tick local cada segundo para cronómetros visuales
   setInterval(() => {
