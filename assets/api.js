@@ -47,6 +47,7 @@ const ZonaFlowAPI = (function () {
     startStage: (codigo_sala) => post('startStage', { codigo_sala }),
     submitRound: (codigo_sala, equipo_id, puntaje) => post('submitRound', { codigo_sala, equipo_id, puntaje }),
     spinWheel: (codigo_sala, equipo_id) => post('spinWheel', { codigo_sala, equipo_id }),
+    setRestrictionTarget: (codigo_sala, equipo_id, jugador_objetivo) => post('setRestrictionTarget', { codigo_sala, equipo_id, jugador_objetivo }),
     startTimer: (codigo_sala, equipo_id) => post('startTimer', { codigo_sala, equipo_id }),
     clearRestriction: (codigo_sala, equipo_id) => post('clearRestriction', { codigo_sala, equipo_id }),
     resetGame: (codigo_sala) => post('resetGame', { codigo_sala })

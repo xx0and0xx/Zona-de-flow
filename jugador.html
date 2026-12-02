@@ -118,6 +118,15 @@
         <button class="btn-primary" id="btnCerrarBeam">Entendido</button>
       </div>
     </div>
+
+    <!-- Overlay: elegir a qué tripulante rival se le aplica la restricción -->
+    <div class="beam-overlay" id="targetOverlay" style="display:none;">
+      <div class="beam-screen">
+        <div class="beam-kicker">Elige el objetivo en la otra nave</div>
+        <div class="beam-text" id="targetRestrictionText"></div>
+        <div class="stack" id="targetList" style="gap:8px; margin-top:6px;"></div>
+      </div>
+    </div>
   </div>
 
   <script src="assets/config.js"></script>

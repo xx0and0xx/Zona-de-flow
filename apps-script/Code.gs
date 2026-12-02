@@ -29,6 +29,9 @@ var RESTRICCIONES = [
 
 var EQUIPO_NOMBRES_DEFAULT = { A: 'Nave Alfa', B: 'Nave Beta' };
 
+// Restricciones que se aplican a un tripulante específico de la otra nave
+var RESTRICCIONES_CON_OBJETIVO = ['Un compañero no puede ver', 'Un compañero no puede hablar'];
+
 // ---------------------------------------------------------------
 // ENTRY POINTS
 // ---------------------------------------------------------------
@@ -77,6 +80,9 @@ function doPost(e) {
         break;
       case 'spinWheel':
         result = spinWheel(body.codigo_sala, body.equipo_id);
+        break;
+      case 'setRestrictionTarget':
+        result = setRestrictionTarget(body.codigo_sala, body.equipo_id, body.jugador_objetivo);
         break;
       case 'startTimer':
         result = startTimer(body.codigo_sala, body.equipo_id);
@@ -346,6 +352,7 @@ function startStage(codigo) {
       restriccion_texto: '',
       restriccion_minutos: '',
       restriccion_origen: '',
+      restriccion_jugador_objetivo: '',
       timer_activo: false,
       timer_fin_ts: ''
     });
@@ -460,6 +467,7 @@ function spinWheel(codigo, equipoId) {
     restriccion_texto: elegido.texto,
     restriccion_minutos: elegido.minutos || '',
     restriccion_origen: equipoId,
+    restriccion_jugador_objetivo: '',
     timer_activo: false,
     timer_fin_ts: ''
   });
@@ -474,7 +482,20 @@ function spinWheel(codigo, equipoId) {
     timestamp: new Date().toISOString()
   });
 
-  return { ok: true, restriccion: elegido.texto, equipo_afectado: destinoId };
+  var requiereObjetivo = RESTRICCIONES_CON_OBJETIVO.indexOf(elegido.texto) !== -1;
+  return { ok: true, restriccion: elegido.texto, equipo_afectado: destinoId, requiere_objetivo: requiereObjetivo };
+}
+
+function setRestrictionTarget(codigo, equipoId, jugadorObjetivo) {
+  var eq = findEquipo(codigo, equipoId);
+  if (!eq) return { ok: false, error: 'Equipo no encontrado' };
+  if (!eq.restriccion_texto) return { ok: false, error: 'Este equipo no tiene una restricción activa' };
+
+  jugadorObjetivo = String(jugadorObjetivo || '').trim();
+  if (!jugadorObjetivo) return { ok: false, error: 'Falta elegir un tripulante' };
+
+  updateRow(SHEETS.EQUIPOS, eq._row, { restriccion_jugador_objetivo: jugadorObjetivo });
+  return { ok: true };
 }
 
 function startTimer(codigo, equipoId) {
@@ -497,6 +518,7 @@ function clearRestriction(codigo, equipoId) {
     restriccion_texto: '',
     restriccion_minutos: '',
     restriccion_origen: '',
+    restriccion_jugador_objetivo: '',
     timer_activo: false,
     timer_fin_ts: ''
   });
@@ -519,6 +541,7 @@ function resetGame(codigo) {
       restriccion_texto: '',
       restriccion_minutos: '',
       restriccion_origen: '',
+      restriccion_jugador_objetivo: '',
       timer_activo: false,
       timer_fin_ts: ''
     });
@@ -548,6 +571,7 @@ function getState(codigo) {
       restriccion_texto: eq.restriccion_texto || '',
       restriccion_minutos: eq.restriccion_minutos || '',
       restriccion_origen: eq.restriccion_origen || '',
+      restriccion_jugador_objetivo: eq.restriccion_jugador_objetivo || '',
       timer_activo: eq.timer_activo === true,
       timer_fin_ts: eq.timer_fin_ts || ''
     };
