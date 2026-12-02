@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Torre de control — Zona de Flow</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="wrap stack">
+    <div class="row between">
+      <div>
+        <div class="eyebrow">Torre de control</div>
+        <h1>Zona de Flow</h1>
+      </div>
+      <a href="index.html" class="small">← volver</a>
+    </div>
+
+    <!-- SETUP: crear sala -->
+    <section id="setup" class="panel stack">
+      <h2>Lanzar una nueva misión</h2>
+      <p>Define cuántas etapas (rondas de simulacro) tendrá el juego.</p>
+      <div class="row">
+        <div>
+          <label for="numEtapas">Número de etapas</label>
+          <input id="numEtapas" type="number" min="1" max="20" value="5" style="width:100px;">
+        </div>
+        <button class="btn-primary" id="btnCrearSala" style="margin-top:18px;">Crear sala</button>
+      </div>
+      <div id="setupError" class="error-msg"></div>
+    </section>
+
+    <!-- SALA ACTIVA -->
+    <section id="salaActiva" class="stack" style="display:none;">
+      <div class="panel row between">
+        <div>
+          <h3>Código de sala</h3>
+          <div class="code-display" id="codigoSala">----</div>
+        </div>
+        <div class="stack" style="align-items:flex-end;">
+          <span class="pill" id="estadoPill">lobby</span>
+          <span class="small" id="etapaInfo">Etapa 0 / 0</span>
+        </div>
+      </div>
+
+      <!-- LOBBY -->
+      <div class="panel stack" id="lobbyPanel">
+        <div class="row between">
+          <h2>Tripulantes conectados</h2>
+          <button class="btn-gold" id="btnAsignar">🎲 Aleatorizar equipos</button>
+        </div>
+        <ul class="lobby-list" id="listaJugadores"></ul>
+        <div id="asignarError" class="error-msg"></div>
+      </div>
+
+      <!-- CONTROLES DE ETAPA -->
+      <div class="panel row between" id="controlesEtapa" style="display:none;">
+        <div class="stack" style="gap:6px;">
+          <h3>Control de misión</h3>
+          <span class="small">Número de etapas: <span id="numEtapasView"></span></span>
+        </div>
+        <div class="row">
+          <button class="btn-danger" id="btnReiniciar">Reiniciar partida</button>
+          <button class="btn-primary" id="btnIniciarEtapa">🚀 Iniciar etapa</button>
+        </div>
+      </div>
+      <div id="etapaError" class="error-msg"></div>
+
+      <!-- EQUIPOS -->
+      <div class="grid-2" id="equiposPanel" style="display:none;"></div>
+
+      <!-- RESULTADO FINAL -->
+      <div class="panel" id="finalPanel" style="display:none;"></div>
+    </section>
+  </div>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/api.js"></script>
+  <script src="assets/admin.js"></script>
+</body>
+</html>

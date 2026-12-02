@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tripulante — Zona de Flow</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="wrap stack">
+    <div class="row between">
+      <div>
+        <div class="eyebrow">Tripulante</div>
+        <h1>Zona de Flow</h1>
+      </div>
+      <a href="index.html" class="small">← volver</a>
+    </div>
+
+    <!-- JOIN -->
+    <section id="joinPanel" class="panel stack">
+      <h2>Abordar la nave</h2>
+      <p>Ingresa tu nombre y el código de sala que te dio la torre de control.</p>
+      <div class="row">
+        <div>
+          <label for="nombreInput">Tu nombre</label>
+          <input id="nombreInput" type="text" placeholder="Ej. Laura" maxlength="24">
+        </div>
+        <div>
+          <label for="codigoInput">Código de sala</label>
+          <input id="codigoInput" type="text" placeholder="XXXXX" maxlength="5" style="text-transform:uppercase; width:120px;">
+        </div>
+        <button class="btn-primary" id="btnUnirse" style="margin-top:18px;">Abordar</button>
+      </div>
+      <div id="joinError" class="error-msg"></div>
+    </section>
+
+    <!-- LOBBY ESPERA -->
+    <section id="waitPanel" class="panel center-stage" style="display:none; text-align:center;">
+      <div class="eyebrow">A bordo</div>
+      <h2>Esperando a que la torre de control reparta las naves…</h2>
+      <p id="waitWho" style="margin-top:10px;"></p>
+    </section>
+
+    <!-- PANTALLA DE EQUIPO -->
+    <section id="teamPanel" class="stack" style="display:none;">
+      <div class="panel team-card" id="teamHeaderCard">
+        <div class="row between">
+          <span class="team-name" id="nombreEquipoView"></span>
+          <span class="pill" id="estadoPill"></span>
+        </div>
+        <div class="row" style="margin-top:14px; gap:28px;">
+          <div><div class="small">Puntos</div><div class="score-big" id="puntosTotales">0</div></div>
+          <div><div class="small">Etapas ganadas</div><div class="score-big" id="etapasGanadas">0</div></div>
+          <div><div class="small" id="etapaLabel">Etapa 0 / 0</div></div>
+        </div>
+      </div>
+
+      <!-- Restricción recibida -->
+      <div class="panel restriction-banner" id="restriccionPanel" style="display:none;">
+        <strong id="restriccionOrigen"></strong>
+        <p id="restriccionTexto" style="margin:8px 0;"></p>
+        <div id="restriccionTimerZone"></div>
+      </div>
+
+      <!-- Ronda en curso -->
+      <div class="panel stack" id="rondaPanel" style="display:none;">
+        <div class="row between">
+          <h3>Simulacro en curso</h3>
+          <div class="timer" id="cronometro">00:00</div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="puntajeInput">Puntaje obtenido en el simulacro</label>
+            <input id="puntajeInput" type="number" min="0" style="width:140px;">
+          </div>
+          <button class="btn-primary" id="btnTerminarRonda" style="margin-top:18px;">🏁 Terminar ronda</button>
+        </div>
+        <div id="rondaError" class="error-msg"></div>
+      </div>
+
+      <div class="panel" id="esperandoRivalPanel" style="display:none;">
+        <p>Ya enviaste tu resultado. Esperando a que la otra nave termine su simulacro…</p>
+      </div>
+
+      <!-- Resultado de la última ronda -->
+      <div class="panel" id="resultadoPanel" style="display:none;"></div>
+
+      <!-- Ruleta -->
+      <div class="panel stack" id="ruletaPanel" style="text-align:center;">
+        <h3>Ruleta de restricciones</h3>
+        <p>Gírala para enviarle una restricción a la otra nave en esta etapa.</p>
+        <div class="wheel-wrap">
+          <div class="wheel-pointer"></div>
+          <div class="wheel" id="wheel"></div>
+          <div class="wheel-center"></div>
+        </div>
+        <button class="btn-gold" id="btnGirar" style="margin-top:18px;">🎡 Girar ruleta</button>
+        <div id="ruletaResultado" class="small" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- Final -->
+      <div class="panel" id="finalPanel" style="display:none;"></div>
+    </section>
+  </div>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/api.js"></script>
+  <script src="assets/jugador.js"></script>
+</body>
+</html>
