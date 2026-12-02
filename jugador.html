@@ -127,6 +127,19 @@
         <div class="stack" id="targetList" style="gap:8px; margin-top:6px;"></div>
       </div>
     </div>
+
+    <!-- Overlay: escribir el tema que debe estudiar el equipo rival -->
+    <div class="beam-overlay" id="topicOverlay" style="display:none;">
+      <div class="beam-screen">
+        <div class="beam-kicker">Restricción: elige el tema</div>
+        <div class="beam-text">La otra nave deberá resolver su simulacro sobre el tema que definas.</div>
+        <div class="stack" style="gap:10px; margin-top:6px;">
+          <input id="topicInput" type="text" placeholder="Ej. Cardiología — arritmias" maxlength="60" style="text-align:center;">
+          <button class="btn-primary" id="btnEnviarTema">Enviar tema</button>
+          <div id="topicError" class="error-msg"></div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="assets/config.js"></script>

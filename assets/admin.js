@@ -117,11 +117,15 @@
       const objetivoHtml = eq.restriccion_jugador_objetivo
         ? `<p class="small" style="margin:-4px 0 10px;">🎯 Aplica a: <strong>${eq.restriccion_jugador_objetivo}</strong></p>`
         : '';
+      const temaHtml = eq.restriccion_tema
+        ? `<p class="small" style="margin:-4px 0 10px;">📚 Tema asignado: <strong>${eq.restriccion_tema}</strong></p>`
+        : '';
       restriccionHtml = `
         <div class="restriction-banner" style="margin-top:14px;">
           <strong>⚠ Restricción recibida de ${eq.restriccion_origen === 'A' ? 'Nave Alfa' : 'Nave Beta'}</strong>
           <p style="margin:6px 0 10px;">${eq.restriccion_texto}</p>
           ${objetivoHtml}
+          ${temaHtml}
           ${timerHtml}
         </div>`;
     }

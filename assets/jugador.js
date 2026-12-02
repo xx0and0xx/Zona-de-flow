@@ -12,6 +12,7 @@
   ];
 
   const RESTRICCIONES_CON_OBJETIVO = ['Un compañero no puede ver', 'Un compañero no puede hablar'];
+  const RESTRICCIONES_CON_TEMA = ['Escoge el tema que debe estudiar el otro grupo en esta ronda'];
 
   let codigoSala = localStorage.getItem(ROOM_KEY) || null;
   let miNombre = localStorage.getItem(NAME_KEY) || null;
@@ -23,6 +24,7 @@
   let beamAbierto = false;
   let ultimoEstado = null;
   let pendienteObjetivo = null;
+  let pendienteTema = null;
 
   const el = (id) => document.getElementById(id);
 
@@ -126,16 +128,47 @@
     mostrarEnvioConfirmado(restriccion, nombre);
   }
 
-  function mostrarEnvioConfirmado(restriccion, nombreObjetivo) {
+  function abrirSelectorTema(equipoRivalId, restriccion) {
+    pendienteTema = { equipoId: equipoRivalId, restriccion };
+    el('topicInput').value = '';
+    el('topicError').textContent = '';
+    el('topicOverlay').style.display = 'flex';
+    setTimeout(() => el('topicInput').focus(), 50);
+  }
+
+  function cerrarSelectorTema() {
+    el('topicOverlay').style.display = 'none';
+    pendienteTema = null;
+  }
+
+  async function enviarTema() {
+    if (!pendienteTema) return;
+    const tema = el('topicInput').value.trim();
+    if (!tema) {
+      el('topicError').textContent = 'Escribe el tema antes de enviarlo.';
+      return;
+    }
+    const { equipoId, restriccion } = pendienteTema;
+    try {
+      const res = await ZonaFlowAPI.setRestrictionTopic(codigoSala, equipoId, tema);
+      if (!res.ok) {
+        el('topicError').textContent = res.error;
+        return;
+      }
+      cerrarSelectorTema();
+      mostrarEnvioConfirmado(restriccion, null, tema);
+    } catch (err) {
+      el('topicError').textContent = err.message;
+    }
+  }
+
+  function mostrarEnvioConfirmado(restriccion, nombreObjetivo, tema) {
     el('consoleText').textContent = 'LISTO PARA TRANSMITIR';
     el('ruletaResultado').textContent = 'Enviada a la otra nave hace un momento.';
-    mostrarBeam({
-      kicker: '📡 Transmisión enviada',
-      texto: nombreObjetivo
-        ? `Le mandaste esta restricción a la otra nave (aplica a ${nombreObjetivo}):\n"${restriccion}"`
-        : `Le mandaste esta restricción a la otra nave:\n"${restriccion}"`,
-      alerta: false
-    });
+    let texto = `Le mandaste esta restricción a la otra nave:\n"${restriccion}"`;
+    if (nombreObjetivo) texto = `Le mandaste esta restricción a la otra nave (aplica a ${nombreObjetivo}):\n"${restriccion}"`;
+    if (tema) texto += `\n\nTema asignado: "${tema}"`;
+    mostrarBeam({ kicker: '📡 Transmisión enviada', texto, alerta: false });
   }
 
   function mostrarBeam({ kicker, texto, alerta }) {
@@ -183,6 +216,8 @@
 
       if (res.requiere_objetivo) {
         abrirSelectorObjetivo(res.equipo_afectado, res.restriccion);
+      } else if (res.requiere_tema) {
+        abrirSelectorTema(res.equipo_afectado, res.restriccion);
       } else {
         mostrarEnvioConfirmado(res.restriccion, null);
       }
@@ -203,10 +238,12 @@
       if (!beamAbierto) ultimaRestriccionMostrada = '';
       return;
     }
-    // Si esta restricción necesita un tripulante objetivo, esperamos a que el
-    // equipo rival lo elija antes de mostrar el aviso (para incluir el nombre).
+    // Si esta restricción necesita un tripulante objetivo o un tema, esperamos
+    // a que el equipo rival lo defina antes de mostrar el aviso.
     const necesitaObjetivo = RESTRICCIONES_CON_OBJETIVO.indexOf(actual) !== -1;
+    const necesitaTema = RESTRICCIONES_CON_TEMA.indexOf(actual) !== -1;
     if (necesitaObjetivo && !mio.restriccion_jugador_objetivo) return;
+    if (necesitaTema && !mio.restriccion_tema) return;
 
     if (actual !== ultimaRestriccionMostrada) {
       ultimaRestriccionMostrada = actual;
@@ -215,6 +252,9 @@
       if (mio.restriccion_jugador_objetivo) {
         const soyYo = mio.restriccion_jugador_objetivo.toLowerCase() === (miNombre || '').toLowerCase();
         texto += `\n\nAplica a: ${mio.restriccion_jugador_objetivo}${soyYo ? ' — ¡eres tú! 🎯' : ''}`;
+      }
+      if (mio.restriccion_tema) {
+        texto += `\n\nDeben resolver su simulacro sobre:\n"${mio.restriccion_tema}"`;
       }
       mostrarBeam({ kicker: '🚨 Restricción recibida', texto, alerta: true });
     }
@@ -233,6 +273,11 @@
     if (mio.restriccion_jugador_objetivo) {
       const soyYo = mio.restriccion_jugador_objetivo.toLowerCase() === (miNombre || '').toLowerCase();
       textoCompleto += ` — Aplica a: ${mio.restriccion_jugador_objetivo}${soyYo ? ' (🎯 ¡eres tú!)' : ''}`;
+    }
+    if (mio.restriccion_tema) {
+      textoCompleto += ` — Tema del simulacro: "${mio.restriccion_tema}"`;
+    } else if (RESTRICCIONES_CON_TEMA.indexOf(mio.restriccion_texto) !== -1) {
+      textoCompleto += ' — Esperando a que la otra nave elija el tema…';
     }
     el('restriccionTexto').textContent = textoCompleto;
 
@@ -395,6 +440,10 @@
   el('targetList').addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-nombre]');
     if (btn) elegirObjetivo(btn.dataset.nombre);
+  });
+  el('btnEnviarTema').addEventListener('click', enviarTema);
+  el('topicInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') enviarTema();
   });
 
   // Tick local cada segundo para cronómetros visuales
