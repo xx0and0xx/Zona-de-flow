@@ -83,7 +83,23 @@
     }
   }
 
-  function renderEquipoCard(eq) {
+  function renderEtapasBoxes(numEtapas, historial, equipoId) {
+    const porEtapa = {};
+    (historial || []).forEach((h) => { porEtapa[h.etapa] = h.ganador; });
+    let html = '<div class="etapas-row">';
+    for (let i = 1; i <= numEtapas; i++) {
+      let clase = '';
+      if (Object.prototype.hasOwnProperty.call(porEtapa, i)) {
+        const ganador = porEtapa[i];
+        clase = ganador === null ? 'empate' : ganador === equipoId ? 'ganada' : 'perdida';
+      }
+      html += `<div class="etapa-box ${clase}">${i}</div>`;
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function renderEquipoCard(eq, state) {
     const vars = teamColorVars(eq.equipo_id);
     const varsStr = Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(';');
 
@@ -121,6 +137,10 @@
             <div class="small">Etapas ganadas</div>
             <div class="score-big">${eq.etapas_ganadas}</div>
           </div>
+        </div>
+        <div style="margin-top:14px;">
+          <div class="small" style="margin-bottom:6px;">Etapas</div>
+          ${renderEtapasBoxes(state.num_etapas, state.historial_etapas, eq.equipo_id)}
         </div>
         ${restriccionHtml}
       </div>`;
@@ -165,7 +185,7 @@
 
     if (state.equipos_divididos) {
       el('equiposPanel').style.display = '';
-      el('equiposPanel').innerHTML = state.equipos.map(renderEquipoCard).join('');
+      el('equiposPanel').innerHTML = state.equipos.map((eq) => renderEquipoCard(eq, state)).join('');
     }
 
     if (terminado) {

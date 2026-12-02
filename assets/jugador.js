@@ -22,6 +22,22 @@
 
   const el = (id) => document.getElementById(id);
 
+  function renderEtapasBoxes(numEtapas, historial, equipoId) {
+    const porEtapa = {};
+    (historial || []).forEach((h) => { porEtapa[h.etapa] = h.ganador; });
+    let html = '<div class="etapas-row">';
+    for (let i = 1; i <= numEtapas; i++) {
+      let clase = '';
+      if (Object.prototype.hasOwnProperty.call(porEtapa, i)) {
+        const ganador = porEtapa[i];
+        clase = ganador === null ? 'empate' : ganador === equipoId ? 'ganada' : 'perdida';
+      }
+      html += `<div class="etapa-box ${clase}">${i}</div>`;
+    }
+    html += '</div>';
+    return html;
+  }
+
   function fmtMMSS(totalSeconds) {
     totalSeconds = Math.max(0, Math.round(totalSeconds));
     const m = Math.floor(totalSeconds / 60);
@@ -252,6 +268,7 @@
     el('puntosTotales').textContent = mio.puntos_totales;
     el('etapasGanadas').textContent = mio.etapas_ganadas;
     el('etapaLabel').textContent = `Etapa ${state.etapa_actual} / ${state.num_etapas}`;
+    el('etapasBoxes').innerHTML = renderEtapasBoxes(state.num_etapas, state.historial_etapas, miEquipoId);
 
     renderRestriccion(mio);
     detectarRestriccionEntrante(mio);

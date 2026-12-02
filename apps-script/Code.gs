@@ -565,6 +565,30 @@ function getState(codigo) {
     estado_etapa: sala.estado_etapa,
     equipos_divididos: sala.equipos_divididos === true,
     equipos: equipos,
-    jugadores: jugadores
+    jugadores: jugadores,
+    historial_etapas: getHistorialEtapas(codigo)
   };
+}
+
+/** Devuelve, por cada etapa ya jugada, qué equipo la ganó ('A', 'B' o null si empate). */
+function getHistorialEtapas(codigo) {
+  var registros = readAll(SHEETS.HIST_RONDAS).filter(function (r) {
+    return String(r.codigo_sala) === String(codigo);
+  });
+
+  var porEtapa = {};
+  registros.forEach(function (r) {
+    var etapa = Number(r.etapa);
+    if (!porEtapa[etapa]) porEtapa[etapa] = {};
+    porEtapa[etapa][r.equipo_id] = Number(r.puntos_ronda_total || 0);
+  });
+
+  return Object.keys(porEtapa).map(function (etapaStr) {
+    var etapa = Number(etapaStr);
+    var puntos = porEtapa[etapa];
+    var ganador = null;
+    if (puntos.A > puntos.B) ganador = 'A';
+    else if (puntos.B > puntos.A) ganador = 'B';
+    return { etapa: etapa, ganador: ganador };
+  }).sort(function (a, b) { return a.etapa - b.etapa; });
 }
