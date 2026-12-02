@@ -421,6 +421,46 @@ label { font-size: 12px; color: var(--ink-dim); margin-bottom: 6px; display: blo
 .lobby-list li.assigned-a { border-color: var(--team-a); color: var(--team-a); }
 .lobby-list li.assigned-b { border-color: var(--team-b); color: var(--team-b); }
 
+.player-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.player-row:last-child { border-bottom: none; }
+
+.player-name { font-size: 14px; font-weight: 600; }
+
+.assign-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.assign-btn {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+.assign-btn.active-a {
+  background: var(--team-a);
+  border-color: var(--team-a);
+  color: #042426;
+}
+
+.assign-btn.active-b {
+  background: var(--team-b);
+  border-color: var(--team-b);
+  color: #2a0f06;
+}
+
+.assign-btn.active-none {
+  background: var(--panel-raised);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
 .center-stage {
   min-height: 70vh;
   display: flex;

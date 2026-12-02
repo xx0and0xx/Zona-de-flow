@@ -72,6 +72,9 @@ function doPost(e) {
       case 'assignTeams':
         result = assignTeams(body.codigo_sala);
         break;
+      case 'setPlayerTeam':
+        result = setPlayerTeam(body.codigo_sala, body.nombre, body.equipo_id);
+        break;
       case 'renameTeam':
         result = renameTeam(body.codigo_sala, body.equipo_id, body.nombre);
         break;
@@ -293,7 +296,14 @@ function assignTeams(codigo) {
     jSheet.getRange(jug._row, idx.equipo_id).setValue(equipoId);
   });
 
-  // Crear filas de equipo si no existen
+  asegurarEquipos(codigo);
+  updateRow(SHEETS.SALAS, sala._row, { equipos_divididos: true });
+
+  return { ok: true };
+}
+
+/** Crea las filas de Equipos A y B para la sala si todavía no existen. */
+function asegurarEquipos(codigo) {
   ['A', 'B'].forEach(function (equipoId) {
     var eq = findEquipo(codigo, equipoId);
     if (!eq) {
@@ -311,14 +321,40 @@ function assignTeams(codigo) {
         restriccion_texto: '',
         restriccion_minutos: '',
         restriccion_origen: '',
+        restriccion_jugador_objetivo: '',
+        restriccion_tema: '',
         timer_activo: false,
         timer_fin_ts: '',
         ultima_actualizacion: new Date().toISOString()
       });
     }
   });
+}
 
-  updateRow(SHEETS.SALAS, sala._row, { equipos_divididos: true });
+/** Asigna (o quita, con equipoId vacío) manualmente a un jugador a un equipo. */
+function setPlayerTeam(codigo, nombre, equipoId) {
+  var sala = findSala(codigo);
+  if (!sala) return { ok: false, error: 'Sala no encontrada' };
+
+  equipoId = String(equipoId || '').trim();
+  if (equipoId && equipoId !== 'A' && equipoId !== 'B') {
+    return { ok: false, error: 'Equipo inválido' };
+  }
+
+  var jugadores = readAll(SHEETS.JUGADORES).filter(function (j) {
+    return String(j.codigo_sala) === String(codigo);
+  });
+  var jugador = jugadores.filter(function (j) {
+    return String(j.nombre) === String(nombre);
+  })[0];
+  if (!jugador) return { ok: false, error: 'Jugador no encontrado' };
+
+  updateRow(SHEETS.JUGADORES, jugador._row, { equipo_id: equipoId });
+
+  if (equipoId) {
+    asegurarEquipos(codigo);
+    updateRow(SHEETS.SALAS, sala._row, { equipos_divididos: true });
+  }
 
   return { ok: true };
 }

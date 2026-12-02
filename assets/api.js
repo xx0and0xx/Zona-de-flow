@@ -43,6 +43,7 @@ const ZonaFlowAPI = (function () {
     setNumEtapas: (codigo_sala, numEtapas) => post('setNumEtapas', { codigo_sala, numEtapas }),
     joinPlayer: (codigo_sala, nombre) => post('joinPlayer', { codigo_sala, nombre }),
     assignTeams: (codigo_sala) => post('assignTeams', { codigo_sala }),
+    setPlayerTeam: (codigo_sala, nombre, equipo_id) => post('setPlayerTeam', { codigo_sala, nombre, equipo_id }),
     renameTeam: (codigo_sala, equipo_id, nombre) => post('renameTeam', { codigo_sala, equipo_id, nombre }),
     startStage: (codigo_sala) => post('startStage', { codigo_sala }),
     submitRound: (codigo_sala, equipo_id, puntaje) => post('submitRound', { codigo_sala, equipo_id, puntaje }),

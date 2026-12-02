@@ -43,13 +43,14 @@
         </div>
       </div>
 
-      <!-- LOBBY -->
+      <!-- TRIPULACIÓN: asignación manual o aleatoria de equipos -->
       <div class="panel stack" id="lobbyPanel">
         <div class="row between">
-          <h2>Tripulantes conectados</h2>
+          <h2>Tripulación</h2>
           <button class="btn-gold" id="btnAsignar">🎲 Aleatorizar equipos</button>
         </div>
-        <ul class="lobby-list" id="listaJugadores"></ul>
+        <p class="small">Asigna manualmente a cada tripulante a una nave, o usa el botón para repartirlos al azar. Puedes reacomodarlos en cualquier momento.</p>
+        <div id="listaJugadores" class="stack" style="gap:0;"></div>
         <div id="asignarError" class="error-msg"></div>
       </div>
 

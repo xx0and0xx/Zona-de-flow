@@ -69,17 +69,30 @@
   }
 
   function renderLobby(state) {
-    const ul = el('listaJugadores');
-    ul.innerHTML = '';
-    state.jugadores.forEach((j) => {
-      const li = document.createElement('li');
-      li.textContent = j.nombre + (j.equipo_id ? ' · ' + j.equipo_id : '');
-      if (j.equipo_id === 'A') li.className = 'assigned-a';
-      if (j.equipo_id === 'B') li.className = 'assigned-b';
-      ul.appendChild(li);
-    });
+    const container = el('listaJugadores');
     if (state.jugadores.length === 0) {
-      ul.innerHTML = '<li class="small">Nadie se ha unido todavía — compartan el código de sala.</li>';
+      container.innerHTML = '<p class="small">Nadie se ha unido todavía — compartan el código de sala.</p>';
+      return;
+    }
+    container.innerHTML = state.jugadores.map((j) => `
+      <div class="player-row">
+        <span class="player-name">${j.nombre}</span>
+        <div class="assign-btns">
+          <button class="assign-btn ${j.equipo_id === 'A' ? 'active-a' : ''}" data-nombre="${j.nombre}" data-equipo="A">Nave Alfa</button>
+          <button class="assign-btn ${j.equipo_id === 'B' ? 'active-b' : ''}" data-nombre="${j.nombre}" data-equipo="B">Nave Beta</button>
+          <button class="assign-btn ${!j.equipo_id ? 'active-none' : ''}" data-nombre="${j.nombre}" data-equipo="">Sin equipo</button>
+        </div>
+      </div>`).join('');
+  }
+
+  async function asignarJugador(nombre, equipoId) {
+    el('asignarError').textContent = '';
+    try {
+      const res = await ZonaFlowAPI.setPlayerTeam(codigoSala, nombre, equipoId);
+      if (!res.ok) throw new Error(res.error || 'No se pudo reasignar al tripulante');
+      refrescar();
+    } catch (err) {
+      el('asignarError').textContent = err.message;
     }
   }
 
@@ -182,7 +195,6 @@
     el('etapaInfo').textContent = `Etapa ${state.etapa_actual} / ${state.num_etapas}`;
     el('numEtapasView').textContent = state.num_etapas;
 
-    el('lobbyPanel').style.display = state.equipos_divididos ? 'none' : '';
     renderLobby(state);
 
     el('controlesEtapa').style.display = '';
@@ -229,8 +241,11 @@
   }, 1000);
 
   document.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-action="timer"]');
-    if (btn) iniciarTimer(btn.dataset.equipo);
+    const btnTimer = e.target.closest('[data-action="timer"]');
+    if (btnTimer) iniciarTimer(btnTimer.dataset.equipo);
+
+    const btnAsignar = e.target.closest('.assign-btn');
+    if (btnAsignar) asignarJugador(btnAsignar.dataset.nombre, btnAsignar.dataset.equipo);
   });
 
   el('btnCrearSala').addEventListener('click', crearSala);
