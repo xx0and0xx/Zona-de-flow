@@ -263,14 +263,17 @@
     }
     panel.style.display = '';
     const bonoVelMio = mio.tiempo_ronda_seg < rival.tiempo_ronda_seg ? 0.5 : 0;
-    const bonoPtsMio = mio.puntaje_ingresado > rival.puntaje_ingresado ? 1 : 0;
+    // Si el puntaje queda empatado, ambos equipos reciben el punto.
+    const bonoPtsMio = mio.puntaje_ingresado >= rival.puntaje_ingresado ? 1 : 0;
     const bonoVelRival = rival.tiempo_ronda_seg < mio.tiempo_ronda_seg ? 0.5 : 0;
-    const bonoPtsRival = rival.puntaje_ingresado > mio.puntaje_ingresado ? 1 : 0;
+    const bonoPtsRival = rival.puntaje_ingresado >= mio.puntaje_ingresado ? 1 : 0;
     const totalMio = bonoVelMio + bonoPtsMio;
     const totalRival = bonoVelRival + bonoPtsRival;
-    let veredicto = 'Empate en esta etapa.';
-    if (totalMio > totalRival) veredicto = '🏆 ¡Ganaron esta etapa!';
-    else if (totalRival > totalMio) veredicto = 'La otra nave ganó esta etapa.';
+    // El veredicto de la etapa (quién se la lleva) se decide solo por puntaje.
+    let veredicto;
+    if (mio.puntaje_ingresado > rival.puntaje_ingresado) veredicto = '🏆 ¡Ganaron esta etapa!';
+    else if (rival.puntaje_ingresado > mio.puntaje_ingresado) veredicto = 'La otra nave ganó esta etapa.';
+    else veredicto = '🟨 Empate en puntaje — ambos ganan el punto de esta etapa.';
 
     panel.innerHTML = `
       <h3>Resultado de la etapa</h3>

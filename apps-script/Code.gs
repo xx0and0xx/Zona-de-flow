@@ -410,9 +410,9 @@ function resolveRound(codigo, equipos) {
   if (tiempoA < tiempoB) bonoVelocidadA = 0.5;
   else if (tiempoB < tiempoA) bonoVelocidadB = 0.5;
 
-  var bonoPuntajeA = 0, bonoPuntajeB = 0;
-  if (puntajeA > puntajeB) bonoPuntajeA = 1;
-  else if (puntajeB > puntajeA) bonoPuntajeB = 1;
+  // Si el puntaje queda empatado, AMBOS equipos reciben el punto de puntaje.
+  var bonoPuntajeA = puntajeA >= puntajeB ? 1 : 0;
+  var bonoPuntajeB = puntajeB >= puntajeA ? 1 : 0;
 
   var rondaA = bonoVelocidadA + bonoPuntajeA;
   var rondaB = bonoVelocidadB + bonoPuntajeB;
@@ -420,10 +420,15 @@ function resolveRound(codigo, equipos) {
   var nuevoPuntosA = Number(a.puntos_totales || 0) + rondaA;
   var nuevoPuntosB = Number(b.puntos_totales || 0) + rondaB;
 
-  var etapasGanadasA = Number(a.etapas_ganadas || 0);
-  var etapasGanadasB = Number(b.etapas_ganadas || 0);
-  if (rondaA > rondaB) etapasGanadasA += 1;
-  else if (rondaB > rondaA) etapasGanadasB += 1;
+  // Quién "gana" la etapa (para el contador de etapas y el color en pantalla)
+  // se decide solo por el puntaje del simulacro, no por el bono de tiempo.
+  // Si el puntaje empata, la etapa queda marcada como empate (amarillo).
+  var ganadorEtapa = null;
+  if (puntajeA > puntajeB) ganadorEtapa = 'A';
+  else if (puntajeB > puntajeA) ganadorEtapa = 'B';
+
+  var etapasGanadasA = Number(a.etapas_ganadas || 0) + (ganadorEtapa === 'A' ? 1 : 0);
+  var etapasGanadasB = Number(b.etapas_ganadas || 0) + (ganadorEtapa === 'B' ? 1 : 0);
 
   updateRow(SHEETS.EQUIPOS, a._row, {
     puntos_totales: nuevoPuntosA,
@@ -438,12 +443,12 @@ function resolveRound(codigo, equipos) {
   appendRow(SHEETS.HIST_RONDAS, {
     codigo_sala: codigo, etapa: sala.etapa_actual, equipo_id: 'A', nombre_equipo: a.nombre_equipo,
     puntaje_simulacro: puntajeA, tiempo_seg: tiempoA, bono_velocidad: bonoVelocidadA,
-    bono_puntaje: bonoPuntajeA, puntos_ronda_total: rondaA, timestamp: ts
+    bono_puntaje: bonoPuntajeA, puntos_ronda_total: rondaA, ganador_etapa: ganadorEtapa || '', timestamp: ts
   });
   appendRow(SHEETS.HIST_RONDAS, {
     codigo_sala: codigo, etapa: sala.etapa_actual, equipo_id: 'B', nombre_equipo: b.nombre_equipo,
     puntaje_simulacro: puntajeB, tiempo_seg: tiempoB, bono_velocidad: bonoVelocidadB,
-    bono_puntaje: bonoPuntajeB, puntos_ronda_total: rondaB, timestamp: ts
+    bono_puntaje: bonoPuntajeB, puntos_ronda_total: rondaB, ganador_etapa: ganadorEtapa || '', timestamp: ts
   });
 
   var estadoFinal = Number(sala.etapa_actual) >= Number(sala.num_etapas) ? 'juego_terminado' : 'etapa_finalizada';
@@ -594,7 +599,7 @@ function getState(codigo) {
   };
 }
 
-/** Devuelve, por cada etapa ya jugada, qué equipo la ganó ('A', 'B' o null si empate). */
+/** Devuelve, por cada etapa ya jugada, qué equipo la ganó por puntaje ('A', 'B' o null si empate). */
 function getHistorialEtapas(codigo) {
   var registros = readAll(SHEETS.HIST_RONDAS).filter(function (r) {
     return String(r.codigo_sala) === String(codigo);
@@ -602,17 +607,11 @@ function getHistorialEtapas(codigo) {
 
   var porEtapa = {};
   registros.forEach(function (r) {
-    var etapa = Number(r.etapa);
-    if (!porEtapa[etapa]) porEtapa[etapa] = {};
-    porEtapa[etapa][r.equipo_id] = Number(r.puntos_ronda_total || 0);
+    porEtapa[Number(r.etapa)] = r.ganador_etapa || null;
   });
 
   return Object.keys(porEtapa).map(function (etapaStr) {
     var etapa = Number(etapaStr);
-    var puntos = porEtapa[etapa];
-    var ganador = null;
-    if (puntos.A > puntos.B) ganador = 'A';
-    else if (puntos.B > puntos.A) ganador = 'B';
-    return { etapa: etapa, ganador: ganador };
+    return { etapa: etapa, ganador: porEtapa[etapa] };
   }).sort(function (a, b) { return a.etapa - b.etapa; });
 }
